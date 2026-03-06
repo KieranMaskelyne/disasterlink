@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="24" fill="#0A0A0A"/>
+  <rect x="8" y="8" width="176" height="176" rx="20" fill="none" stroke="#DC2626" stroke-width="3"/>
+  <text x="96" y="78" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" fill="#E5E5E5">DL</text>
+  <text x="96" y="118" text-anchor="middle" font-family="'Courier New', monospace" font-size="14" font-weight="600" fill="#DC2626" letter-spacing="4">EMERGENCY</text>
+  <line x1="40" y1="138" x2="152" y2="138" stroke="#262626" stroke-width="1"/>
+  <text x="96" y="156" text-anchor="middle" font-family="'Courier New', monospace" font-size="10" fill="#525252" letter-spacing="2">SMS INTEL</text>
+  <circle cx="96" cy="172" r="4" fill="#DC2626" opacity="0.8"/>
+</svg>

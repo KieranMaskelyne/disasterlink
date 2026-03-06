@@ -4,40 +4,33 @@ import pytest
 from server.codec import (
     decode_request,
     encode_response,
-    DISASTER_TYPES,
-    URGENCY_LEVELS,
     SMS_MAX_LENGTH,
 )
 
 
 class TestDecodeRequest:
     def test_basic_decode(self):
-        result = decode_request("DL1|-27.4698,153.0251|en|FL|2")
+        result = decode_request("DL1|-27.4698,153.0251|en")
         assert result["latitude"] == pytest.approx(-27.4698)
         assert result["longitude"] == pytest.approx(153.0251)
         assert result["language"] == "en"
-        assert result["disaster_type"] == "FL"
-        assert result["urgency"] == 2
-
-    def test_all_disaster_types(self):
-        for dtype in DISASTER_TYPES:
-            result = decode_request(f"DL1|0.0,0.0|en|{dtype}|1")
-            assert result["disaster_type"] == dtype
-            assert result["disaster_name"] == DISASTER_TYPES[dtype]
-
-    def test_all_urgency_levels(self):
-        for level in URGENCY_LEVELS:
-            result = decode_request(f"DL1|0.0,0.0|en|GN|{level}")
-            assert result["urgency"] == int(level)
 
     def test_language_normalised_to_lowercase(self):
-        result = decode_request("DL1|0.0,0.0|EN|GN|1")
+        result = decode_request("DL1|0.0,0.0|EN")
         assert result["language"] == "en"
 
     def test_coordinate_boundaries(self):
-        # Extremes should work
-        decode_request("DL1|90.0,180.0|en|GN|1")
-        decode_request("DL1|-90.0,-180.0|en|GN|1")
+        decode_request("DL1|90.0,180.0|en")
+        decode_request("DL1|-90.0,-180.0|en")
+
+    def test_raw_sms_preserved(self):
+        result = decode_request("DL1|10.0,20.0|fr")
+        assert result["raw_sms"] == "DL1|10.0,20.0|fr"
+
+    def test_various_languages(self):
+        for lang in ["en", "es", "fr", "de", "ja", "zh"]:
+            result = decode_request(f"DL1|0.0,0.0|{lang}")
+            assert result["language"] == lang
 
     def test_invalid_format_raises(self):
         with pytest.raises(ValueError, match="Invalid request format"):
@@ -45,31 +38,27 @@ class TestDecodeRequest:
 
     def test_wrong_protocol_version_raises(self):
         with pytest.raises(ValueError, match="Invalid request format"):
-            decode_request("DL2|0.0,0.0|en|GN|1")
+            decode_request("DL2|0.0,0.0|en")
 
     def test_missing_fields_raises(self):
         with pytest.raises(ValueError, match="Invalid request format"):
-            decode_request("DL1|0.0,0.0|en|FL")
+            decode_request("DL1|0.0,0.0")
+
+    def test_too_many_fields_raises(self):
+        with pytest.raises(ValueError, match="Invalid request format"):
+            decode_request("DL1|0.0,0.0|en|extra")
 
     def test_invalid_coordinates_raises(self):
         with pytest.raises(ValueError):
-            decode_request("DL1|abc,def|en|GN|1")
+            decode_request("DL1|abc,def|en")
 
     def test_out_of_range_coordinates_raises(self):
         with pytest.raises(ValueError, match="out of range"):
-            decode_request("DL1|91.0,0.0|en|GN|1")
-
-    def test_unknown_disaster_type_raises(self):
-        with pytest.raises(ValueError, match="Unknown disaster type"):
-            decode_request("DL1|0.0,0.0|en|XX|1")
-
-    def test_unknown_urgency_raises(self):
-        with pytest.raises(ValueError, match="Unknown urgency level"):
-            decode_request("DL1|0.0,0.0|en|GN|9")
+            decode_request("DL1|91.0,0.0|en")
 
     def test_whitespace_stripped(self):
-        result = decode_request("  DL1|0.0,0.0|en|GN|1  \n")
-        assert result["disaster_type"] == "GN"
+        result = decode_request("  DL1|0.0,0.0|en  \n")
+        assert result["language"] == "en"
 
 
 class TestEncodeResponse:
@@ -104,22 +93,16 @@ class TestEncodeResponse:
     def test_content_preserved(self):
         content = "Alpha bravo charlie delta."
         parts = encode_response("G", content)
-        # Reassemble content from parts
         reassembled = " ".join(
             p.split("|", 3)[3] for p in parts
         )
         assert reassembled == content
 
-    def test_all_disaster_responses_fit_sms(self):
-        """Every disaster type at every urgency level must produce valid SMS."""
-        for dtype in DISASTER_TYPES:
-            for urg in ["1", "2", "3"]:
-                req = decode_request(f"DL1|-27.4698,153.0251|en|{dtype}|{urg}")
-                # Import responder here to avoid circular deps in test
-                from server.responder import generate
-                resp = generate(req)
-                parts = encode_response(resp["severity"], resp["content"])
-                for part in parts:
-                    assert len(part) <= SMS_MAX_LENGTH, (
-                        f"{dtype}/urg={urg}: part is {len(part)} chars"
-                    )
+    def test_end_to_end_decode_generate_encode(self):
+        """A decoded request can be processed and encoded within SMS limits."""
+        req = decode_request("DL1|-27.4698,153.0251|en")
+        from server.responder import generate
+        resp = generate(req)
+        parts = encode_response(resp["severity"], resp["content"])
+        for part in parts:
+            assert len(part) <= SMS_MAX_LENGTH

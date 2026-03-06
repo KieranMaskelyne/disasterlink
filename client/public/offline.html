@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#DC2626" />
+  <title>DisasterLink — Offline</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: #0A0A0A;
+      color: #E5E5E5;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      text-align: center;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .title span { color: #DC2626; }
+    .subtitle {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      color: #525252;
+      letter-spacing: 2px;
+      margin-bottom: 32px;
+    }
+    .status {
+      background: #422006;
+      border: 1px solid #CA8A04;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #CA8A04;
+    }
+    .info {
+      font-size: 14px;
+      color: #A3A3A3;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .sms-hint {
+      background: #111;
+      border: 1px solid #1A1A1A;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #737373;
+      text-align: left;
+    }
+    .sms-hint strong { color: #DC2626; }
+    .retry-btn {
+      margin-top: 24px;
+      background: transparent;
+      color: #A3A3A3;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">DISASTER<span>LINK</span></div>
+    <div class="subtitle">SMS EMERGENCY INTEL</div>
+    <div class="status">NO DATA CONNECTION</div>
+    <div class="info">
+      The app cannot load right now because you have no data connection.
+      You can still use DisasterLink via SMS directly.
+    </div>
+    <div class="sms-hint">
+      <strong>Manual SMS format:</strong><br /><br />
+      DL1|lat,lng|en|TYPE|urgency<br /><br />
+      <strong>Example:</strong><br />
+      DL1|-27.4698,153.0251|en|FL|2<br /><br />
+      <strong>Types:</strong> EQ FL CY WF TS GN<br />
+      <strong>Urgency:</strong> 1=Info 2=Guidance 3=Danger
+    </div>
+    <button class="retry-btn" onclick="window.location.reload()">Retry Connection</button>
+  </div>
+</body>
+</html>

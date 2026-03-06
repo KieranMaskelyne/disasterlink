@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Maskable icon: content within safe zone (80% center = 410x410 centered) -->
+  <rect width="512" height="512" fill="#0A0A0A"/>
+  <text x="256" y="230" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="140" font-weight="800" fill="#E5E5E5">DL</text>
+  <text x="256" y="320" text-anchor="middle" font-family="'Courier New', monospace" font-size="32" font-weight="600" fill="#DC2626" letter-spacing="8">EMERGENCY</text>
+  <circle cx="256" cy="380" r="8" fill="#DC2626" opacity="0.8"/>
+</svg>
